@@ -1,5 +1,9 @@
-{config, pkgs, ... }:
+{ config, pkgs, ... }:
 let
+  python-packages = ps : with ps; [
+    numpy
+    conda
+  ];
 in
 {
   boot.loader = {
@@ -28,6 +32,9 @@ in
       pulse.enable = true;
     };
 
+    # bluetooth
+    blueman.enable = true;
+
     # X11
     xserver.enable = true;
     xserver.dpi = 192;
@@ -45,12 +52,24 @@ in
     udev.packages = [
       # sim wheel
       pkgs.oversteer
+      # andriod emu
+      pkgs.andriod-udev-rules
     ];
   };
 
   hardware = {
     graphics.enable = true;
+    opengl.enable = true;
     usb-modeswitch.enable = true;
+
+    bluetooth = {
+      enable = true;
+      settings.General = {
+        Enable = "Source,Sink,Media,Socket";
+        Experimental = true;
+      };
+      powerOnBoot = false;
+    };
   };
 
   time.timeZone = "America/New_York";
@@ -88,27 +107,22 @@ in
   users.users."lahiru" = {
     isNormalUser = true;
     description = "Dasun Abeykoon";
-    extraGroups = [ "networkmanager" "wheel" "docker" "dialout" "kvm"];
-    packages = with pkgs; [
-      kdePackages.kate
-    ];
-  };
-
-  nix.settings = {
-  	experimental-features = [ "nix-command" "flakes"];
-    substituters = [ "https://winapps.cachix.org/" ];
-    trusted-public-keys = [ "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g=" ];
-    trusted-users = [ "lahiru" ];
+    extraGroups = [ "networkmanager" "wheel" "docker" "dialout" "kvm" "adbusers"];
+    packages = with pkgs; [ ];
   };
 
   nixpkgs.config.allowUnfree = true;
 
   programs = {
     firefox.enable = true;
+
     steam = {
       enable = true;
       extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
+
+    # Andriod Debug Bridge
+    adb.enable = true; 
   };
 
   environment.systemPackages = 
@@ -139,6 +153,7 @@ in
         pkgs.typst
         pkgs.llama-cpp
         pkgs.usb-modeswitch
+        (pkgs.python311.withPackages python-packages)
 
         pkgs.vscode
         pkgs.neovim
@@ -159,6 +174,30 @@ in
         winapps.winapps
         winapps.winapps-launcher
       ];
+
+  nix = {
+    settings = {
+      experimental-features = [ "nix-command" "flakes"];
+      substituters = [ 
+        "https://winapps.cachix.org/" 
+        "https://nix-gaming.cachix.org"
+      ];
+      trusted-public-keys = [ 
+        "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g="
+        "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4=" 
+      ];
+      trusted-users = [ "lahiru" ];
+      auto-optimise-store = true;
+      warn-dirty = true;
+    };
+
+    gc = {
+      automatic = true;
+      options = "--delete-older-than 5d"
+    };
+
+    optimise.automatic = true;
+  };
 
   system = {
     copySystemConfiguration = false;
