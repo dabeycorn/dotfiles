@@ -67,7 +67,8 @@
   	modesetting.enable = true;
 	nvidiaSettings = true;
   	open = true;
-	# package = config.boot.kernelPackages.nvidiaPackages.stable;
+	powerManagement.enable = true;
+	powerManagement.finegrained = true;
 
 	prime = {
 		offload = {
@@ -80,17 +81,19 @@
 	};
   };
 
+  services.switcherooControl.enable = true;
+
   # ~ VIRTUALIZATION
   # fuck windows
   virtualisation.libvirtd.enable = true;
 
   virtualisation.docker = {
-	enable = true;
-	enableOnBoot = true;
+    enable = true;
+    enableOnBoot = true;
 
-	daemon.settings = {
-		features.cdi = true;
-	};
+    daemon.settings = {
+      features.cdi = true;
+    };
   };
 
   # ~ USER
@@ -116,19 +119,26 @@
 
   programs.firefox.enable = true;
   programs.steam = {
-  enable = true;
-};
+        enable = true;
+	extraCompatPackages = [ pkgs.proton-ge-bin ];
+  };
+
+  services.udev.packages = [ pkgs.oversteer ];
+
+  hardware.usb-modeswitch.enable = true;
 
   environment.systemPackages = 
 	  let
 		winapps =
 			(import (builtins.fetchTarball {
 				url = "https://github.com/winapps-org/winapps/archive/main.tar.gz";
-				sha256 = "sha256:1jwd9i93gmn4gv76w80k9minw34j2nivi7fk3kzzf8585a6zxh82";
+				sha256 = "sha256-27VSePY95EoM9Eyd4j6mTjYfwVnFiU3hBYdMQ0Xchf8=";
 			}))
 			.packages.${pkgs.system};
 	  in
 	  [
+	    winapps.winapps
+	    winapps.winapps-launcher
 	    pkgs.neovim
 	    pkgs.home-manager
 	    pkgs.keepassxc # move?
@@ -139,19 +149,10 @@
 	    pkgs.r2modman
 	    pkgs.clock-rs
 	    pkgs.archipelago
-	    pkgs.wineWow64Packages.stable
-	    pkgs.wine
 	    pkgs.vscode
 	    pkgs.slack
-	    (pkgs.wine.override { wineBuild = "wine64"; })
-	    pkgs.wine64
-	    pkgs.wineWow64Packages.staging
-	    pkgs.winetricks
-	    pkgs.wineWow64Packages.waylandFull
 	    pkgs.obsidian
 	    pkgs.kicad
-	    pkgs.arduino-ide
-	    pkgs.arduino-cli
 	    pkgs.libclang
 	    pkgs.cmake
 	    pkgs.pico-sdk
@@ -159,11 +160,14 @@
 	    pkgs.prismlauncher
 	    pkgs.mediawriter
 	    pkgs.llama-cpp
-	    pkgs.hyperspeedcube
 	    pkgs.typst
-	    pkgs.tinymist
-	    winapps.winapps
-	    winapps.winapps-launcher
+	    pkgs.spotify
+	    pkgs.direnv
+	    pkgs.nix-direnv
+	    pkgs.obs-studio
+	    pkgs.oversteer
+	    pkgs.usb-modeswitch
+	    pkgs.git-lfs
 	  ];
 
 
