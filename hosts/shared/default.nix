@@ -2,14 +2,16 @@
 let
   python-packages = ps : with ps; [
     numpy
-    conda
   ];
 in
 {
-  boot.loader = {
-    systemd-boot = true;
+  boot = {
+    loader = {
+      systemd-boot.enable = true;
 
-    efi.canTouchEfiVariables = true;
+      efi.canTouchEfiVariables = true;
+    };
+
     enableContainers = true;
   };
 
@@ -24,7 +26,6 @@ in
 
     # audio
     pulseaudio.enable = false;
-    rtkit.enable = true;
     pipewire = {
       enable = true;
       alsa.enable = true;
@@ -52,14 +53,11 @@ in
     udev.packages = [
       # sim wheel
       pkgs.oversteer
-      # andriod emu
-      pkgs.andriod-udev-rules
     ];
   };
 
   hardware = {
     graphics.enable = true;
-    opengl.enable = true;
     usb-modeswitch.enable = true;
 
     bluetooth = {
@@ -87,7 +85,7 @@ in
       LC_PAPER = "en_US.UTF-8";
       LC_TELEPHONE = "en_US.UTF-8";
       LC_TIME = "en_US.UTF-8";
-    }
+    };
   };
 
   # fuck windows
@@ -120,9 +118,6 @@ in
       enable = true;
       extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
-
-    # Andriod Debug Bridge
-    adb.enable = true; 
   };
 
   environment.systemPackages = 
@@ -153,7 +148,9 @@ in
         pkgs.typst
         pkgs.llama-cpp
         pkgs.usb-modeswitch
-        (pkgs.python311.withPackages python-packages)
+        pkgs.android-tools
+        
+        # (pkgs.python312.withPackages python-packages)
 
         pkgs.vscode
         pkgs.neovim
@@ -193,7 +190,7 @@ in
 
     gc = {
       automatic = true;
-      options = "--delete-older-than 5d"
+      options = "--delete-older-than 5d";
     };
 
     optimise.automatic = true;
@@ -219,5 +216,5 @@ in
     #
     # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
     stateVersion = "26.05"; # Did you read the comment?
-  }
+  };
 }
