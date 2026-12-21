@@ -29,10 +29,15 @@
 						];
 					};
 
-				# TODO setup metroplex
-				#metroplex = nixpkgs.lib.nixosSystem
-				#	{
-				#	};
+				metroplex = nixpkgs.lib.nixosSystem
+					{
+						specialArgs = {
+							inherit inputs outputs;
+						};
+						modules = [
+							./hosts/metroplex/configuration.nix
+						];
+					};
 			};
 		};
 }
