@@ -50,6 +50,9 @@ in
     # printing with CUPS
     printing.enable = true;
 
+    # i luv tailscale mc
+    tailscale.enable = true;
+
     udev.packages = [
       # sim wheel
       pkgs.oversteer
@@ -139,18 +142,12 @@ in
         pkgs.wget
         pkgs.clock-rs
 
-        pkgs.libclang
-        pkgs.cmake
-        pkgs.ninja
-        pkgs.pico-sdk
         pkgs.direnv
         pkgs.nix-direnv
         pkgs.typst
         pkgs.llama-cpp
         pkgs.usb-modeswitch
         pkgs.android-tools
-        
-        # (pkgs.python312.withPackages python-packages)
 
         pkgs.vscode
         pkgs.neovim
